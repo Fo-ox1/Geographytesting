@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Тестирование — Африка и экономика</title>
+<style>
+  :root{
+    --bg:linear-gradient(180deg,#f8fafc,#eef2ff);
+    --card:#ffffff;
+    --accent:#6d28d9;
+    --accent-2:#2563eb;
+    --muted:#6b7280;
+    --success:#16a34a;
+    --danger:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg);
+    color:#0f172a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  header{padding:28px 40px 8px}
+  h1{margin:0;font-size:26px;letter-spacing:-0.2px}
+  p.lead{margin:6px 0 0;color:var(--muted)}
+  main{width:100%;padding:24px 40px 40px}
+  .section{
+    margin:18px auto 28px;
+    max-width:1100px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.6));
+    padding:18px 20px;
+    box-shadow: 0 8px 30px rgba(15,23,42,0.06);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1), box-shadow .35s;
+  }
+  .section:hover{transform:translateY(-4px); box-shadow: 0 18px 40px rgba(15,23,42,0.1)}
+  .section h2{margin:0 0 8px;font-size:18px}
+  .q{
+    padding:14px;border-radius:12px;background:rgba(255,255,255,0.9);
+    border:1px solid rgba(14,165,233,0.03);
+    margin:12px 0; display:block; transition:box-shadow .25s, transform .25s;
+  }
+  .q h3{margin:0 0 10px;font-size:15px}
+  .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  label.opt{
+    display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;
+    border:1px solid transparent;cursor:pointer;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+    transition:transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .18s, background .18s;
+  }
+  label.opt:hover{transform:translateY(-4px); box-shadow:0 8px 24px rgba(16,24,40,0.06)}
+  input[type=radio], input[type=checkbox]{width:18px;height:18px;flex:0 0 18px}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+  button.btn{
+    background:linear-gradient(180deg,var(--accent),var(--accent-2));
+    color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;
+    box-shadow:0 8px 20px rgba(99,102,241,0.12);transition:transform .12s, box-shadow .12s;
+  }
+  button.btn:active{transform:translateY(1px)}
+  button.ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);color:var(--muted);padding:8px 12px;border-radius:10px}
+  .note{margin-top:10px;font-size:14px;min-height:20px;transition:all .35s;opacity:0;transform:translateY(6px)}
+  .note.show{opacity:1;transform:translateY(0)}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+  .badge.ok{background:rgba(16,185,129,0.12);color:var(--success);border:1px solid rgba(16,185,129,0.08)}
+  .badge.err{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.06)}
+  .modal-backdrop{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;z-index:60;opacity:0;visibility:hidden;transition:opacity .28s}
+  .modal-backdrop.show{opacity:1;visibility:visible}
+  .modal{width:min(720px,92%);background:linear-gradient(180deg,#ffffff,#fbfdff);padding:22px;border-radius:14px;text-align:center;box-shadow:0 18px 60px rgba(2,6,23,0.4);transform:scale(0.9);transition:transform .28s}
+  .modal.show{transform:scale(1)}
+  .confetti-canvas{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:70;opacity:0;transition:opacity .35s}
+  .confetti-canvas.show{opacity:1}
+  footer{padding:20px 40px 60px;color:var(--muted);font-size:13px}
+  .highlight-correct{animation:correctGlow .9s ease forwards}
+  .highlight-wrong{animation:wrongPulse .9s ease forwards}
+  @keyframes correctGlow{0%{box-shadow:0 0 0 rgba(16,185,129,0)}50%{box-shadow:0 8px 30px rgba(16,185,129,0.12)}100%{box-shadow:0 0 0 rgba(16,185,129,0)}}
+  @keyframes wrongPulse{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+  @media (max-width:900px){ .opts{grid-template-columns:1fr} .section{padding:14px} header{padding:18px} main{padding:18px} }
+</style>
+</head>
+<body>
+<header>
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;">
+    <h1>Тестирование — Африка и экономика</h1>
+    
+  </div>
+</header>
+
+<main id="main"></main>
+
+<!-- Bottom area placed after content (not sticky) -->
+<div style="max-width:1200px;margin:20px auto 40px;display:flex;gap:12px;align-items:center;justify-content:center;padding:12px 24px;z-index:10">
+  <button id="submit-all" class="btn">Отправить результат</button>
+  <button id="reset" class="ghost">Сбросить тест</button>
+</div>
+
+<!-- Modal and confetti canvas (no background dimming, as requested) -->
+<div id="backdrop" class="modal-backdrop" aria-hidden="true" style="pointer-events:none">
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox">
+    <h3 id="modal-title">Результаты теста</h3>
+    <p id="modal-body"></p>
+    <div style="margin-top:12px"><button id="close-modal" class="btn">Закрыть</button></div>
+  </div>
+</div>
+<canvas id="confetti" class="confetti-canvas"></canvas>
+
+<footer>
+  <div style="max-width:1200px;margin:0 auto;text-align:center">Тест создан автоматически. Все вопросы включены.</div>
+</footer>
+
+<script>
+/* Full questions data (all categories + new ones), answers as indices or arrays for multi */
+const data = [
+  {section:'АФРИКА', qs:[
+    {q:'1. Какой материк является самым жарким на Земле?', opts:['Южная Америка','Африка','Австралия','Азия'], ans:1, type:'single'},
+    {q:'2. Площадь Африки составляет:', opts:['20,5 млн км²','25,1 млн км²','30,3 млн км²','33,8 млн км²'], ans:2, type:'single'},
+    {q:'3. Самая высокая точка Африки — это:', opts:['Эверест','Килиманджаро','Кения','Рувензори'], ans:1, type:'single'},
+    {q:'4. Самая низкая точка Африки:', opts:['Озеро Виктория','Озеро Тана','Озеро Ассаль','Озеро Ньяса'], ans:2, type:'single'},
+    {q:'5. Через материк протекает самая длинная река в мире с притоком Кагера — это:', opts:['Нигер','Нил','Конго','Замбези'], ans:1, type:'single'},
+    {q:'6. Какой океан омывает Африку с запада?', opts:['Индийский','Тихий','Атлантический','Северный Ледовитый'], ans:2, type:'single'},
+    {q:'7. На каком побережье Африки выпадает большое количество осадков?', opts:['побережье Красного моря','побережье Гвинейского залива','побережье Средиземного моря','побережье Аденского залива'], ans:1, type:'single'},
+    {q:'8. Какое из перечисленных течений тёплое?', opts:['Канарское','Бенгельское','Мозамбикское','Течение западных ветров'], ans:2, type:'single'},
+    {q:'9. Какое из перечисленных течений холодное?', opts:['Гвинейское','Мозамбикское','Южно-пассатное','Бенгельское'], ans:3, type:'single'},
+    {q:'10. Какой климатический пояс НЕ встречается в Африке?', opts:['Экваториальный','Субэкваториальный','Умеренный','Субтропический'], ans:2, type:'single'},
+    {q:'11. Самое крупное животное суши в Африке:', opts:['Носорог','Жираф','Африканский слон','Бегемот'], ans:2, type:'single'},
+    {q:'12. Самое крупное животное воды (в целом) упомянутое в материале:', opts:['Кашалот','Акула','Синий кит','Белый кит'], ans:2, type:'single'},
+    {q:'13. Какая из перечисленных стран — монархия в Африке?', opts:['Марокко','Египет','Кения','Ливия'], ans:0, type:'single'},
+    {q:'14. Какая из перечисленных стран — федерация в Африке?', opts:['Нигерия','Марокко','Танзания','Кения'], ans:0, type:'single'},
+    {q:'15. Какие горы расположены на севере Африки?', opts:['Атласские горы','Каспийские горы','Драконовы горы','Уральские горы'], ans:0, type:'single'},
+    {q:'16. Какая пустыня расположена на севере Африки?', opts:['Калахари','Намиб','Сахара','Гоби'], ans:2, type:'single'},
+    {q:'17. Какая река НЕ относится к рекам Африки?', opts:['Нил','Нигер','Амазонка','Замбези'], ans:2, type:'single'},
+    {q:'18. Какое из перечисленных озер присутствует в Африке?', opts:['Виктория','Онтарио','Байкал','Тахо'], ans:0, type:'single'},
+    {q:'19. Какой пролив расположен возле Африки?', opts:['Босфор','Гибралтарский','Данкан','Дрейк'], ans:1, type:'single'},
+    {q:'20. Какой залив омывает побережье западной Африки?', opts:['Гвинейский','Бенгальский','Мексиканский','Фундэй'], ans:0, type:'single'},
+    {q:'21. Какое море омывает север Африки?', opts:['Средиземное море','Красное море','Аравийское море','Балтийское море'], ans:0, type:'single'},
+    {q:'22. Какой из перечисленных островов принадлежит Африке?', opts:['Мадагаскар','Исландия','Гренландия','Шпицберген'], ans:0, type:'single'},
+    {q:'23. Какой полуостров находится в Африке?', opts:['Сомали','Камчатка','Индостан','Скандинавия'], ans:0, type:'single'}
+  ]},
+  {section:'ВИДЫ МОНАРХИЙ', qs:[
+    {q:'24. Какая страна — пример конституционной монархии?', opts:['Бельгия','Катар','ОАЭ','Саудовская Аравия'], ans:0, type:'single'},
+    {q:'25. Какая страна является примером абсолютной монархии?', opts:['Бахрейн','Норвегия','Нидерланды','Дания'], ans:0, type:'single'},
+    {q:'26. Какая страна — пример теократической монархии?', opts:['Ватикан','Бруней','Саудовская Аравия','Все перечисленные'], ans:3, type:'single'}
+  ]},
+  {section:'ФЕДЕРАЦИИ ГОСУДАРСТВ МИРА', qs:[
+    {q:'27. Какая из перечисленных стран — федерация в Европе?', opts:['Австрия','Франция','Ирландия','Португалия'], ans:0, type:'single'},
+    {q:'28. Какая из перечисленных стран — федерация в Азии?', opts:['Индия','Тайланд','Вьетнам','Шри-Ланка'], ans:0, type:'single'},
+    {q:'29. Какая из перечисленных стран — федерация в Америке?', opts:['США','Куба','Гондурас','Парагвай'], ans:0, type:'single'},
+    {q:'30. Какая из перечисленных стран — федерация в Африке?', opts:['Коморские острова','Марокко','Египет','Мавритания'], ans:0, type:'single'},
+    {q:'31. Федерация в Австралии и Океании:', opts:['Микронезия','Кирибати','Фиджи','Самоа'], ans:0, type:'single'}
+  ]},
+  {section:'МЕТАЛЛУРГИЯ И РЕСУРСЫ', qs:[
+    {q:'32. Основы чёрной металлургии в Казахстане были заложены в:', opts:['1938 году','1945 году','1956 году','1961 году'], ans:0, type:'single'},
+    {q:'33. К тугоплавким металлам относятся:', opts:['Вольфрам и молибден','Железо и сталь','Медь и алюминий','Цинк и кадмий'], ans:0, type:'single'},
+    {q:'34. В Центральном Казахстане встречаются редкие металлы, такие как:', opts:['Германий, уран, галлий','Золото, серебро, платина','Медь, никель, хром','Алюминий, кремний, марганец'], ans:0, type:'single'},
+    {q:'35. Полиметаллы включают:', opts:['Свинцово-цинковые руды и золото','Только уран','Только вольфрам','Только медь'], ans:0, type:'single'},
+    {q:'36. Бронза — это сплав:', opts:['Меди и олова','Меди и цинка','Железа и углерода','Алюминия и меди'], ans:0, type:'single'},
+    {q:'37. Латунь — это сплав:', opts:['Меди и цинка','Меди и олова','Никеля и хрома','Железа и углерода'], ans:0, type:'single'}
+  ]},
+  {section:'ЭКОНОМИЧЕСКИЕ СТРУКТУРЫ СТРАН', qs:[
+    {q:'38. К странам доиндустриальной структуры относятся:', opts:['Эфиопия, Афганистан, Лаос, Непал','Китай, Индия, Бразилия','США, Канада, Германия','Япония, Южная Корея, Сингапур'], ans:0, type:'single'},
+    {q:'39. К странам индустриальной структуры относятся:', opts:['Китай и страны СНГ','Мальдивы и Мальта','Исландия и Люксембург','Нигер и Мали'], ans:0, type:'single'},
+    {q:'40. К странам постиндустриальной структуры относятся:', opts:['Страны Большой семёрки и Западная Европа','Все страны Африки','Страны Южной Америки','Страны Центральной Азии'], ans:0, type:'single'}
+  ]},
+  {section:'ЭКОЛОГИЯ КАЗАХСТАНА (По А.В. Чигаркину)', qs:[
+    {q:'41. Какой уровень экологической напряжённости соответствует Приаралью?', opts:['Катастрофический','Критический','Напряженный','Благоприятный'], ans:0, type:'single'},
+    {q:'42. Какой уровень относится к промышленным комплексам Балкаша, Тараз, Шымкента, Темиртау, Алматы?', opts:['Критический','Катастрофический','Удовлетворительный','Благоприятный'], ans:0, type:'single'},
+    {q:'43. Где экологическая ситуация считается удовлетворительной?', opts:['Астана, Кокшетау, Талдыкорган, Петропавловск','Балхаш','Приаралье','Семей'], ans:0, type:'single'},
+    {q:'44. Где экологическая ситуация считается благоприятной?', opts:['Горные районы, пустыни, полупустыни','Промышленные центры','Прибрежные зоны','Острова'], ans:0, type:'single'}
+  ]},
+  {section:'МОДЕЛЬ МИРА ПО ВАЛЛЕРСТАЙНУ', qs:[
+    {q:'45. Какие уровни выделяет модель мира по Валлерстайну?', opts:['Центр, полупериферия, периферия','Север, Юг, Восток','Развитые и развивающиеся','Коммерческая и некоммерческая'], ans:0, type:'single'},
+    {q:'46. К глобальным центрам по Валлерстайну относятся:', opts:['США, Япония, Европейский Союз','Индия, Китай, Россия','Все страны Африки','Южная Америка и Океания'], ans:0, type:'single'},
+    {q:'47. К полупериферии по Валлерстайну относятся:', opts:['Юго-Восточная Азия, Балканы, Португалия','США и Канада','Западная Европа','Антарктида'], ans:0, type:'single'},
+    {q:'48. К периферии по Валлерстайну относятся:', opts:['Развитые страны Азии, Латинской Америки и Африки','США, Япония, ЕС','Россия и Индия','Только Европейские страны'], ans:0, type:'single'}
+  ]},
+  {section:'ЭКОЛОГИЧНОЕ (ЧИСТОЕ) ПРОИЗВОДСТВО — выбор принципов', qs:[
+    {q:'49. Выберите 3 принципа экологически безопасного чистого производства из списка:', opts:['принцип предупреждения','демократический принцип','принцип регулярности','принцип максимизации прибыли','принцип полной автономии','принцип расширения рынков'], ans:[0,1,2], type:'multi'}
+  ]},
+  {section:'ЭКОЛОГИЧНОЕ (ЧИСТОЕ) ПРОИЗВОДСТВО — трактовки принципов', qs:[
+    {q:'50. Как правильно трактуется принцип предупреждения?', opts:['Нужно предупреждать работников о штрафах','Негативное воздействие на природу должно быть минимальным, чтобы не доводить до необратимости','Первым делом следует увеличить производство','Стратегия экспорта'], ans:1, type:'single'},
+    {q:'51. Какова суть демократического принципа в экологичном производстве?', opts:['Сокрытие информации от потребителя','Доступ к информации о продукте на протяжении всего цикла от работника к потребителю','Перекладывание ответственности на рынок','Только государственные данные'], ans:1, type:'single'},
+    {q:'52. Что означает принцип регулярности в контексте чистого производства?', opts:['Выбор наиболее эффективных способов разработки ресурса, необходимого для производства','Проведение регулярных собраний','Использование любых доступных ресурсов без оценок','Увеличение производственной линии каждый год'], ans:0, type:'single'}
+  ]},
+  {section:'РАСПРОСТРАНЕНИЕ РЕЛИГИЙ', qs:[
+    {q:'53. Где преимущественно распространён протестантизм? (Выберите все подходящие варианты)', opts:['Западная Европа','Северная Европа','Северная Америка','Австралия','Южная Европа','Южная Америка','Филиппины','Африка'], ans:[0,1,2,3], type:'multi'},
+    {q:'54. Где преимущественно распространён католицизм? (Выберите все подходящие варианты)', opts:['Южная Европа','Северная Америка','Латинская Америка','Филиппины','Северная Европа','Восточная Европа'], ans:[0,1,2,3], type:'multi'},
+    {q:'55. Где преимущественно распространено православие? (Выберите все подходящие варианты)', opts:['Восточная Европа','Россия','Беларусь','Болгария','Сербия','Украина','Западная Европа','Северная Америка'], ans:[0,1,2,3,4,5], type:'multi'},
+    {q:'56. Где преимущественно распространён ислам? (Выберите все подходящие варианты)', opts:['Албания','Македония','Босния и Герцеговина','Северная Африка','Россия','Индия','Южная Америка','Филиппины'], ans:[0,1,2,3,4], type:'multi'}
+  ]},
+  {section:'ТЕРМИНОЛОГИЯ (ҚАЗАҚША ТЕРМИНДЕР)', qs:[
+    {q:'57. Қара жаңбыр — это:', opts:['сухой горячий ветер','холодный, длительный дождь весной или осенью','сильный проливной дождь','пыльная песчаная буря'], ans:1, type:'single'},
+    {q:'58. Нөсер означает:', opts:['сильный проливной дождь','трескучий мороз','сильный ветер','пыльная буря'], ans:0, type:'single'},
+    {q:'59. Аңызақ — это:', opts:['сухой горячий ветер','холодный дождь','сильный проливной дождь','январские морозы'], ans:0, type:'single'},
+    {q:'60. Дауыл переводится как:', opts:['пыльная песчаная буря','сильный ветер','трескучий мороз','сильный проливной дождь'], ans:1, type:'single'},
+    {q:'61. Қара боран — это:', opts:['трескучий мороз','пыльная песчаная буря','сухой горячий ветер','сильный проливной дождь'], ans:1, type:'single'},
+    {q:'62. Сары Аяз (жёлтый мороз) означает:', opts:['сильный проливной дождь','трескучий мороз','январские морозы','пыльная буря'], ans:1, type:'single'},
+    {q:'63. Ақпан-тоқпан — это:', opts:['сухой горячий ветер','сильные январские морозы','пыльная песчаная буря','сильный ветер'], ans:1, type:'single'}
+  ]}
+];
+
+// Render UI
+const main = document.getElementById('main');
+let qGlobalIndex = 0;
+const state = []; // {answered:boolean, correct:boolean}
+
+data.forEach((section)=>{
+  const secEl = document.createElement('section');
+  secEl.className = 'section';
+  const h2 = document.createElement('h2');
+  h2.textContent = section.section;
+  secEl.appendChild(h2);
+
+  section.qs.forEach((q)=>{
+    qGlobalIndex++;
+    const qIndex = qGlobalIndex - 1;
+    state.push({answered:false, correct:false});
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    qDiv.id = 'q-'+(qGlobalIndex);
+    const h3 = document.createElement('h3');
+    h3.textContent = q.q;
+    qDiv.appendChild(h3);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt,i)=>{
+      const id = `q${qGlobalIndex}_opt${i}`;
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.htmlFor = id;
+      const input = document.createElement('input');
+      input.type = (q.type==='multi') ? 'checkbox' : 'radio';
+      // Use unique name per question to ensure selection works
+      input.name = `q${qGlobalIndex}`;
+      input.id = id;
+      input.value = i;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    qDiv.appendChild(opts);
+
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = 'Подтвердить ответ';
+    const note = document.createElement('div');
+    note.className = 'note';
+    controls.appendChild(btn);
+    controls.appendChild(note);
+    qDiv.appendChild(controls);
+
+    // behavior on confirm
+    btn.addEventListener('click', (() => { const currentIndex = qIndex; const currentGlobal = qGlobalIndex; return () => {
+      if(state[currentIndex].answered) return;
+      // gather selected
+      if(q.type==='single'){
+        const sel = qDiv.querySelector(`input[name=\'q${currentGlobal}\']:checked`);
+        if(!sel){ note.textContent='Выберите вариант ответа!'; note.style.color='#ff8800'; note.classList.add('show'); return; }
+        const val = Number(sel.value);
+        if(val === q.ans){
+          note.innerHTML = `<span class="badge ok">Верно</span> Правильный ответ: ${q.opts[q.ans]}`;
+          note.classList.add('show'); note.style.color=''; state[currentIndex].correct=true;
+          // highlight chosen label
+          const labels = qDiv.querySelectorAll('label.opt'); labels[val].classList.add('highlight-correct');
+        } else {
+          note.innerHTML = `<span class="badge err">Неверно</span> Ваш ответ: ${q.opts[val]}. Правильно: ${q.opts[q.ans]}`;
+          note.classList.add('show'); state[currentIndex].correct=false;
+          const labels = qDiv.querySelectorAll('label.opt'); labels[val].classList.add('highlight-wrong');
+          labels[q.ans].classList.add('highlight-correct');
+        }
+        // disable inputs and button
+        qDiv.querySelectorAll('input').forEach(i=>i.disabled=true);
+        btn.disabled=true;
+        state[currentIndex].answered=true;
+        // smooth emphasis animation
+        qDiv.animate([{transform:'scale(1)'},{transform:'scale(1.01)'}],{duration:260,fill:'forwards',easing:'cubic-bezier(.2,.9,.3,1)'});
+        // scroll a bit to reveal next
+        window.scrollBy({top:200,behavior:'smooth'});
+      } else if(q.type==='multi'){
+        const checked = [...qDiv.querySelectorAll(`input[name=\'q${currentGlobal}\']:checked`)].map(i=>Number(i.value)).sort();
+        if(checked.length===0){ note.textContent='Выберите варианты ответа!'; note.style.color='#ff8800'; note.classList.add('show'); return; }
+        // compare sets exactly
+        const expected = q.ans.slice().sort();
+        const equal = (checked.length===expected.length) && checked.every((v,i)=>v===expected[i]);
+        if(equal){
+          note.innerHTML = `<span class="badge ok">Верно</span> Вы выбрали все правильные варианты.`;
+          note.classList.add('show'); state[currentIndex].correct=true;
+          expected.forEach(idx=>{ qDiv.querySelectorAll('label.opt')[idx].classList.add('highlight-correct'); });
+        } else {
+          const correctList = expected.map(i=>q.opts[i]).join(', ');
+          const yourList = checked.map(i=>q.opts[i]).join(', ');
+          note.innerHTML = `<span class="badge err">Неверно</span> Ваш выбор: ${yourList || '—'}. Правильные: ${correctList}.`;
+          note.classList.add('show'); state[currentIndex].correct=false;
+          expected.forEach(idx=>{ qDiv.querySelectorAll('label.opt')[idx].classList.add('highlight-correct'); });
+        }
+        qDiv.querySelectorAll('input').forEach(i=>i.disabled=true);
+        btn.disabled=true;
+        state[currentIndex].answered=true;
+        qDiv.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:420, easing:'ease-out'});
+        window.scrollBy({top:200,behavior:'smooth'});
+      }
+    }})());
+
+    secEl.appendChild(qDiv);
+  });
+
+  main.appendChild(secEl);
+});
+
+// submit -> modal + confetti
+const backdrop = document.getElementById('backdrop');
+const modalBox = document.getElementById('modalBox');
+const modalBody = document.getElementById('modal-body');
+const confettiCanvas = document.getElementById('confetti');
+let confettiCtx = confettiCanvas.getContext('2d');
+let confettiParticles = [];
+function initConfetti(){
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+function launchConfetti(){
+  initConfetti();
+  confettiParticles = [];
+  const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899'];
+  for(let i=0;i<200;i++){
+    confettiParticles.push({
+      x: Math.random()*confettiCanvas.width,
+      y: -Math.random()*confettiCanvas.height,
+      vx: (Math.random()-0.5)*6,
+      vy: Math.random()*6+2,
+      size: Math.random()*8+4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      vr: (Math.random()-0.5)*10
+    });
+  }
+  confettiCanvas.classList.add('show');
+  renderConfetti();
+  setTimeout(()=>{ confettiCanvas.classList.remove('show'); }, 5200);
+}
+let confettiAnimId = null;
+function renderConfetti(){
+  if(!confettiCtx) confettiCtx = confettiCanvas.getContext('2d');
+  confettiCtx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  for(let p of confettiParticles){
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.12;
+    p.rot += p.vr;
+    confettiCtx.save();
+    confettiCtx.translate(p.x,p.y);
+    confettiCtx.rotate(p.rot*Math.PI/180);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+    confettiCtx.restore();
+  }
+  confettiParticles = confettiParticles.filter(p=>p.y < confettiCanvas.height + 50);
+  if(confettiParticles.length>0){
+    confettiAnimId = requestAnimationFrame(renderConfetti);
+  } else {
+    if(confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    confettiAnimId = null;
+  }
+}
+
+document.getElementById('submit-all').addEventListener('click', ()=>{
+  const answered = state.filter(s=>s.answered).length;
+  const correct = state.filter(s=>s.correct).length;
+  const percent = Math.round((correct/state.length)*100);
+  modalBody.innerHTML = `<strong style="font-size:22px">${correct} / ${state.length} (${percent}%)</strong><p style="margin-top:8px;color:var(--muted)">Отвечено: ${answered} вопросов.</p>`;
+  backdrop.style.pointerEvents = 'auto';
+  backdrop.classList.add('show');
+  modalBox.classList.add('show');
+  // launch confetti
+  launchConfetti();
+});
+
+document.getElementById('close-modal').addEventListener('click', ()=>{
+  backdrop.classList.remove('show');
+  modalBox.classList.remove('show');
+  backdrop.style.pointerEvents = 'none';
+});
+
+// reset
+document.getElementById('reset').addEventListener('click', ()=>{
+  if(!confirm('Сбросить тест и начать заново?')) return;
+  state.forEach((s,idx)=>{ s.answered=false; s.correct=false; });
+  document.querySelectorAll('input').forEach(i=>{ i.disabled=false; i.checked=false; });
+  document.querySelectorAll('button.btn').forEach(b=>b.disabled=false);
+  document.querySelectorAll('.note').forEach(n=>{ n.textContent=''; n.classList.remove('show'); });
+  document.querySelectorAll('label.opt').forEach(l=>{ l.classList.remove('highlight-correct','highlight-wrong'); });
+  backdrop.classList.remove('show');
+  modalBox.classList.remove('show');
+  backdrop.style.pointerEvents = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// responsive confetti prepare
+window.addEventListener('resize', initConfetti);
+initConfetti();
+
+</script>
+</body>
+</html>
